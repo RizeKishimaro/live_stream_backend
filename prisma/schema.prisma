@@ -27,11 +27,15 @@ model User {
 }
 
 model Stream {
-  id         String   @id @default(uuid())
-  streamKey  String
-  streamUrl  String?
-  streamerId String
-  streamer   User     @relation(fields: [streamerId], references: [id])
-  streamAt   DateTime @default(now())
-  endedAt    DateTime @updatedAt
+  id          String   @id @default(uuid())
+  streamKey   String
+  streamUrl   String?
+  streamerId  String
+  description String
+  title       String
+  coverArt    String?
+  isEnded     Boolean  @default(false)
+  streamer    User     @relation(fields: [streamerId], references: [id])
+  streamAt    DateTime @default(now())
+  endedAt     DateTime @updatedAt
 }

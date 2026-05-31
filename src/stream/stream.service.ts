@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/lib/prisma/prisma.service';
+import { UpdateStreamDto } from './dto/update-stream.dto';
+import { CreateStreamDto } from './dto/create-stream.dto';
 
 @Injectable()
 export class StreamService {
@@ -12,7 +14,7 @@ export class StreamService {
     return streams;
   }
 
-  async createStream(userId: string) {
+  async createStream(userId: string, dto: CreateStreamDto) {
     const streamer = await this.prismaService.user.count({
       where: { id: userId }
     })
@@ -25,6 +27,9 @@ export class StreamService {
         streamerId: userId,
         streamKey,
         streamUrl,
+        title: dto.title,
+        description: dto.description,
+        coverArt: dto.coverArt ? dto.coverArt : null
       }
     })
 
@@ -62,6 +67,66 @@ export class StreamService {
 
     // 4. Combine your word base with the custom unique string
     return `${baseString}_${uniqueSuffix}`;
+  }
+
+  async endStream(userId, body) {
+    const stream = await this.prismaService.stream.findFirst({
+      where: {
+        streamerId: userId,
+        streamKey: body.streamKey
+      }
+    })
+    if (!stream) throw new BadRequestException("Stream Not Found.")
+    const streams = await this.prismaService.stream.update({
+      where: {
+        id: stream.id
+      },
+      data: {
+        isEnded: true
+      }
+    })
+    return streams
+
+  }
+
+  async updateStreamData(userId: string, id: string, dto: UpdateStreamDto) {
+    const stream = await this.prismaService.stream.count({ where: { id, streamerId: userId } })
+    if (!stream) throw new BadRequestException("Stream Not Found.");
+    const streams = await this.prismaService.stream.update({
+      where: {
+        id
+      },
+      data: {
+        title: dto.title,
+        description: dto.description,
+        coverArt: dto.coverArt
+      }
+    })
+    return streams
+
+  }
+
+  async deleteStreamKey(userId: string, streamId: string) {
+    try {
+      const isValid = await this.prismaService.stream.count({
+        where: {
+          id: streamId,
+          streamerId: userId
+        }
+      })
+      if (!isValid) throw new BadRequestException("Stream Not Found.")
+      await this.prismaService.stream.delete({
+        where: {
+          id: streamId
+        }
+      })
+      return {
+        status: 204,
+        message: "Stream Deleted Successfully"
+      }
+    } catch (error) {
+      throw new BadRequestException("Stream Not Found.")
+    }
   }
 
 }
