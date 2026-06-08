@@ -14,28 +14,40 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   name      String
-  email     String   @unique
+  email     String    @unique
   password  String
-  isActive  Boolean  @default(false)
+  isActive  Boolean   @default(false)
   googleId  String?
   avatarUrl String?
   bio       String?
-  joinedAt  DateTime @default(now())
+  joinedAt  DateTime  @default(now())
   streams   Stream[]
+  comments  Comment[]
 }
 
 model Stream {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   streamKey   String
   streamUrl   String?
   streamerId  String
   description String
   title       String
   coverArt    String?
-  isEnded     Boolean  @default(false)
-  streamer    User     @relation(fields: [streamerId], references: [id])
-  streamAt    DateTime @default(now())
-  endedAt     DateTime @updatedAt
+  isEnded     Boolean   @default(false)
+  streamer    User      @relation(fields: [streamerId], references: [id])
+  streamAt    DateTime  @default(now())
+  endedAt     DateTime  @updatedAt
+  comments    Comment[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  message   String
+  userId    String
+  streamId  String
+  user      User     @relation(fields: [userId], references: [id])
+  stream    Stream   @relation(fields: [streamId], references: [id])
+  createdAt DateTime @default(now())
 }
